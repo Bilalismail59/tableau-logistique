@@ -1,0 +1,2172 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Logistique - EMMA</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1F4E78;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .dashboard-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2c5f8d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .kpi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .kpi-card.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .kpi-card.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+        
+        .kpi-card.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+        }
+        
+        .kpi-card h3 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .kpi-card p {
+            font-size: 1.1rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        
+        .status-std {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-def {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-ins {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .alert-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .alert-box h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+        }
+        
+        .alert-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- En-tête -->
+        <div class="header">
+            <h1>📊 Tableau de Bord Logistique</h1>
+            <p>Système de Gestion des Stocks, Commandes et Expéditions - EMMA</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Dernière mise à jour : 11/12/2025 à 04:53</p>
+        </div>
+        
+        <!-- KPI Cards -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="kpi-card">
+                    <p>Total Commandes</p>
+                    <h3>585</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card success">
+                    <p>Commandes Standard</p>
+                    <h3>345</h3>
+                    <p>59.0%</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card danger">
+                    <p>Commandes Défectueuses</p>
+                    <h3>160</h3>
+                    <p>27.4%</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card warning">
+                    <p>Commandes Insuffisantes</p>
+                    <h3>80</h3>
+                    <p>13.7%</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <div class="kpi-card" style="background: linear-gradient(135deg, #70AD47 0%, #548235 100%);">
+                    <p>SKU Uniques en Stock</p>
+                    <h3>45</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card" style="background: linear-gradient(135deg, #4472C4 0%, #2E5090 100%);">
+                    <p>Total Emplacements</p>
+                    <h3>352</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card" style="background: linear-gradient(135deg, #ED7D31 0%, #C65911 100%);">
+                    <p>Quantité Totale Stock</p>
+                    <h3>15556</h3>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alertes -->
+        <div class="alert-box">
+            <h4>⚠️ Alertes et Points d'Attention</h4>
+            <ul>
+                <li><strong>160 commandes défectueuses</strong> nécessitent une action corrective immédiate</li>
+                <li><strong>80 commandes insuffisantes</strong> sont en attente de réapprovisionnement</li>
+                <li><strong>15 emplacements</strong> ont un stock inférieur au seuil d'alerte (20 unités)</li>
+            </ul>
+        </div>
+        
+        <!-- Section Graphiques -->
+        <h2 class="section-title">📈 Analyses Visuelles</h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div id="chart-status"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div id="chart-zones"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="chart-container">
+                    <div id="chart-top-sku"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div id="chart-stock-dist"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div id="chart-status-analysis"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section Tableaux -->
+        <h2 class="section-title">📋 Données Détaillées</h2>
+        
+        <div class="table-container">
+            <h3 style="color: var(--primary-color); margin-bottom: 20px;">🚚 Commandes</h3>
+            <table id="table-commandes" class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Statut</th>
+                        <th>Quantité</th>
+                        <th>Zone</th>
+                        <th>Allée</th>
+                        <th>Travée</th>
+                        <th>Niveau</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>ECVBA120190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>40</td>
+                        <td>C</td>
+                        <td>2A</td>
+                        <td>36</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVBA135190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>15</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>57</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVBA140200AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>4</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVBA150190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>59</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>22</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVBA150190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>59</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>15</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVBA200200AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>7</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVDY090200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>200</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVFF140190BAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>5</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVHC200200LVC</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>30</td>
+                        <td>B</td>
+                        <td>2A</td>
+                        <td>56</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH080200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>260</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH080200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>260</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH080200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>260</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH080200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>260</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH090190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>30</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH090200AAA</td>
+                        <td><span class="status-badge status-def">DEF</span></td>
+                        <td>66</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>50</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH090200AAA</td>
+                        <td><span class="status-badge status-def">DEF</span></td>
+                        <td>66</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH090200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>23</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>50</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH090200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>23</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>31</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>45</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH135190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>165</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>43</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH140190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>10</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>51</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH150190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>25</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>23</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOH150200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>40</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVON090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>200</td>
+                        <td>A</td>
+                        <td>2A</td>
+                        <td>17</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVON120200AAC</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>4</td>
+                        <td>B</td>
+                        <td>2A</td>
+                        <td>56</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR070200AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>70</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>40</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>74</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>170</td>
+                        <td>D</td>
+                        <td>2A</td>
+                        <td>15</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>170</td>
+                        <td>B</td>
+                        <td>2H</td>
+                        <td>22</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>44</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>135</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>59</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>135</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>49</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>135</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>60</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>135</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>91</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>59</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>91</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>49</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>91</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>60</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>91</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>35</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>57</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090190AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>35</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>55</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>90</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>21</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>B</td>
+                        <td>2E</td>
+                        <td>56</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>B</td>
+                        <td>2E</td>
+                        <td>54</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>C</td>
+                        <td>2D</td>
+                        <td>59</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>51</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>49</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>21</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>21</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>360</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>B</td>
+                        <td>2E</td>
+                        <td>56</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>B</td>
+                        <td>2E</td>
+                        <td>54</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>C</td>
+                        <td>2D</td>
+                        <td>59</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>51</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>49</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>21</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>21</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>540</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAA</td>
+                        <td><span class="status-badge status-def">DEF</span></td>
+                        <td>80</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>25</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>65</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>25</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>170</td>
+                        <td>A</td>
+                        <td>2A</td>
+                        <td>40</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>170</td>
+                        <td>A</td>
+                        <td>2A</td>
+                        <td>52</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090220AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>323</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090220AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>323</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090220AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>323</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>29</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090220AAG</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>323</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR100200CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>85</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>33</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR120190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>1720</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR120200AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>35</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>13</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR120200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>60</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>13</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190AAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>20</td>
+                        <td>D</td>
+                        <td>2A</td>
+                        <td>13</td>
+                        <td>30</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>13</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>C</td>
+                        <td>2H</td>
+                        <td>44</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>13</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>52</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>C</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>B</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>A</td>
+                        <td>2B</td>
+                        <td>35</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190CAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>520</td>
+                        <td>D</td>
+                        <td>2B</td>
+                        <td>27</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>291</td>
+                        <td>A</td>
+                        <td>2D</td>
+                        <td>36</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>291</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>58</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>291</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>60</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>291</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>57</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>291</td>
+                        <td>A</td>
+                        <td>2C</td>
+                        <td>57</td>
+                        <td>10</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200CAA</td>
+                        <td><span class="status-badge status-def">DEF</span></td>
+                        <td>65</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>23</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200CAA</td>
+                        <td><span class="status-badge status-def">DEF</span></td>
+                        <td>65</td>
+                        <td>B</td>
+                        <td>2D</td>
+                        <td>50</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>65</td>
+                        <td>B</td>
+                        <td>2C</td>
+                        <td>23</td>
+                        <td>50</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140200CAA</td>
+                        <td><span class="status-badge status-ins">INS</span></td>
+                        <td>65</td>
+                        <td>B</td>
+                        <td>2D</td>
+                        <td>50</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR150200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>203</td>
+                        <td>C</td>
+                        <td>2C</td>
+                        <td>58</td>
+                        <td>40</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR150200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>203</td>
+                        <td>D</td>
+                        <td>2D</td>
+                        <td>48</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR150200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>203</td>
+                        <td>C</td>
+                        <td>2D</td>
+                        <td>51</td>
+                        <td>20</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR150200AAA</td>
+                        <td><span class="status-badge status-std">STD</span></td>
+                        <td>203</td>
+                        <td>A</td>
+                        <td>2D</td>
+                        <td>51</td>
+                        <td>20</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="table-container">
+            <h3 style="color: var(--primary-color); margin-bottom: 20px;">📦 Stock</h3>
+            <table id="table-stock" class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Quantité</th>
+                        <th>Emplacement</th>
+                        <th>Zone</th>
+                        <th>Support</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>ECVBA120190AAA</td>
+                        <td>40</td>
+                        <td>2A-36.0-40.0-C</td>
+                        <td>C</td>
+                        <td>2020000003653511</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVHC200200LVC</td>
+                        <td>30</td>
+                        <td>2A-56.0-10.0-B</td>
+                        <td>B</td>
+                        <td>2050000000168046</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVON090200CAA</td>
+                        <td>200</td>
+                        <td>2A-17.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2050000000063897</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVON120200AAC</td>
+                        <td>4</td>
+                        <td>2A-56.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2020000005237061</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR080190CAA</td>
+                        <td>80</td>
+                        <td>2A-15.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2050000000137875</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAG</td>
+                        <td>85</td>
+                        <td>2A-40.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000007391403</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR090210AAG</td>
+                        <td>85</td>
+                        <td>2A-52.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000007391559</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR140190AAA</td>
+                        <td>20</td>
+                        <td>2A-13.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2020000014145601</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR150200CAA</td>
+                        <td>1</td>
+                        <td>2A-58.0-10.0-B</td>
+                        <td>B</td>
+                        <td>2050000000160639</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR160200CAA</td>
+                        <td>60</td>
+                        <td>2A-49.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2050000000022492</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR180200CAA</td>
+                        <td>55</td>
+                        <td>2A-60.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2050000000038325</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR180200CAA</td>
+                        <td>55</td>
+                        <td>2A-34.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2050000000038673</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR200200AAG</td>
+                        <td>50</td>
+                        <td>2A-50.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2050000000044241</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR200200AAG</td>
+                        <td>50</td>
+                        <td>2A-60.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2050000000043958</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR200200AAG</td>
+                        <td>50</td>
+                        <td>2A-60.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2050000000044296</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVOR200200AAG</td>
+                        <td>50</td>
+                        <td>2A-58.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2050000000043972</td>
+                    </tr>
+
+                    <tr>
+                        <td>ECVTC080200AAA</td>
+                        <td>80</td>
+                        <td>2A-40.0-10.0-B</td>
+                        <td>B</td>
+                        <td>2050000000167746</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-37.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910578</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-45.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2030000005910561</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-56.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859941</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-55.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859934</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-52.0-20.0-C</td>
+                        <td>C</td>
+                        <td>2030000005859927</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-52.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859989</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-52.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005860002</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-50.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005860064</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-55.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860095</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860103</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-56.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860110</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-50.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860127</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-50.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860134</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-56.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2030000005860141</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-45.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2030000005860158</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-51.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860189</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-53.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2030000005860196</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-55.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860211</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-53.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860242</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-49.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860266</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-44.0-10.0-B</td>
+                        <td>B</td>
+                        <td>2030000005860273</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-51.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860280</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-56.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860329</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>10</td>
+                        <td>2A-41.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005910408</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-27.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2030000005910662</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-31.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2030000005910631</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-44.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910624</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-39.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910592</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-37.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910585</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-42.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005910554</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-47.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910547</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-46.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910530</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-46.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005910523</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-49.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910516</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-49.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005910509</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910491</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-44.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910484</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-42.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910477</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-44.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2030000005910460</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-45.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910453</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-43.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910446</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-41.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910439</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-37.0-30.0-B</td>
+                        <td>B</td>
+                        <td>2030000005910422</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP066180AAC</td>
+                        <td>40</td>
+                        <td>2A-40.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005910415</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-43.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860792</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-42.0-20.0-C</td>
+                        <td>C</td>
+                        <td>2030000005859725</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-43.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859787</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-45.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2030000005859857</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-54.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005859819</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-33.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859903</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-34.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005859910</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-34.0-30.0-C</td>
+                        <td>C</td>
+                        <td>2030000005859965</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-42.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860336</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-56.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860350</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-55.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860381</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-53.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860398</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860406</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-55.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860444</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-20.0-B</td>
+                        <td>B</td>
+                        <td>2030000005860507</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-58.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860514</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-53.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860538</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860552</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-48.0-20.0-D</td>
+                        <td>D</td>
+                        <td>2030000005860576</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP073180AAC</td>
+                        <td>40</td>
+                        <td>2A-44.0-20.0-A</td>
+                        <td>A</td>
+                        <td>2030000005860723</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-23.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911551</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-24.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911568</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-26.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911575</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-25.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911582</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-30.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911614</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-29.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911621</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-32.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911746</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-27.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911739</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-30.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911708</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-25.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911690</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-24.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911683</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-19.0-30.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911676</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-20.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911669</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-19.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911652</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP126180AAC</td>
+                        <td>40</td>
+                        <td>2A-14.0-30.0-D</td>
+                        <td>D</td>
+                        <td>2030000005911645</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP146180AAC</td>
+                        <td>40</td>
+                        <td>2A-50.0-10.0-D</td>
+                        <td>D</td>
+                        <td>2030000005910763</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP165180AAC</td>
+                        <td>28</td>
+                        <td>2A-45.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911157</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP165180AAC</td>
+                        <td>28</td>
+                        <td>2A-42.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911296</td>
+                    </tr>
+
+                    <tr>
+                        <td>EMSSP165180AAC</td>
+                        <td>28</td>
+                        <td>2A-35.0-10.0-A</td>
+                        <td>A</td>
+                        <td>2030000005911304</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Système de Gestion Logistique Automatisé</strong></p>
+            <p>Développé pour EMMA - © 2025 | Toutes les données sont synchronisées avec le fichier Excel</p>
+        </div>
+    </div>
+    
+    <script>
+        // Graphique 1 : Répartition des statuts
+        var chartStatus = {"data":[{"hole":0.4,"labels":["STD","DEF","INS"],"marker":{"colors":["#28a745","#dc3545","#ffc107"]},"textfont":{"size":14},"textinfo":"label+percent+value","values":{"dtype":"i2","bdata":"WQGgAFAA"},"type":"pie"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":{"font":{"size":18,"color":"#1F4E78"},"text":"R\u00e9partition des Commandes par Statut"},"legend":{"orientation":"h","yanchor":"bottom","y":-0.2,"xanchor":"center","x":0.5},"height":400,"showlegend":true}};
+        Plotly.newPlot('chart-status', chartStatus.data, chartStatus.layout, {responsive: true});
+        
+        // Graphique 2 : Top SKU
+        var chartTopSku = {"data":[{"marker":{"color":"#4472C4","line":{"color":"#1F4E78","width":1}},"orientation":"h","x":{"dtype":"i4","bdata":"oE4CAGigAQDT+wAAcOcAABCkAADIWgAAsDkAACgjAABAEAAAFg0AAA=="},"y":["EMSSP073180AAC","EMSSP066180AAC","EMSSP126180AAC","EMSSP165180AAC","ECVOR180200CAA","ECVOR200200AAG","ECVOR160200CAA","ECVOR090200CAA","ECVOR140190CAA","EMSSP146180AAC"],"type":"bar"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":{"font":{"size":18,"color":"#1F4E78"},"text":"Top 10 SKU les Plus Command\u00e9s"},"yaxis":{"title":{"text":"SKU"},"autorange":"reversed"},"xaxis":{"title":{"text":"Quantit\u00e9 Command\u00e9e"}},"height":500}};
+        Plotly.newPlot('chart-top-sku', chartTopSku.data, chartTopSku.layout, {responsive: true});
+        
+        // Graphique 3 : Distribution stock
+        var chartStockDist = {"data":[{"marker":{"color":"#70AD47","line":{"color":"#385723","width":1}},"nbinsx":20,"x":{"dtype":"i2","bdata":"KAAeAMgABABQAFUAVQAUAAEAPAA3ADcAMgAyADIAMgBQACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAKACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHgBBAEEAQQBBAB4AFwAyAA8AGQAZABkAGQAZACgAWwBaAFoAWgBaAFoAWgBQAFAAUABTAFUAIwBBAEEAQQBBAEEAQQBBADwAPAAwADwAPAAXADwAPAA8ADwAPAA8ADwAPAA8ADwAPAA8ADwAPAA3ADcANwA3ADcANwA3ADcANwA3ADcANwA3ADcANwA3ADcANwA3ADcANwA3ADcANwA3AAwAMgAyADIAMgAyADIAMgAyADIAMgAyADIAMgAoAFAAFAAoACgAKAAoACgAKAAoACgAKAAoACgAAgAoACgACwAoACgAKAAoACgABwAIABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcAA8AQgAKABEAVQAPABQAWgBQAEEAQQBGAEYAQQAWAAkAIAAyADIAMgAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoABwAHAAcABwAHAAcAB0AIQBuAEYAFQBBABkAGwAcAB8AIwAjAA8AKABaAFoAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoABwAHABaAEEAKAA="},"type":"histogram"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":{"font":{"size":18,"color":"#1F4E78"},"text":"Distribution des Quantit\u00e9s en Stock"},"xaxis":{"title":{"text":"Quantit\u00e9"}},"yaxis":{"title":{"text":"Nombre d'Emplacements"}},"height":400}};
+        Plotly.newPlot('chart-stock-dist', chartStockDist.data, chartStockDist.layout, {responsive: true});
+        
+        // Graphique 4 : Zones
+        var chartZones = {"data":[{"marker":{"color":["#4472C4","#ED7D31","#A5A5A5","#FFC000"]},"x":["A","B","C","D"],"y":{"dtype":"i1","bdata":"dkY7aA=="},"type":"bar"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":{"font":{"size":18,"color":"#1F4E78"},"text":"R\u00e9partition des Stocks par Zone"},"xaxis":{"title":{"text":"Zone"}},"yaxis":{"title":{"text":"Nombre d'Emplacements"}},"height":400}};
+        Plotly.newPlot('chart-zones', chartZones.data, chartZones.layout, {responsive: true});
+        
+        // Graphique 5 : Analyse par statut
+        var chartStatusAnalysis = {"data":[{"marker":{"color":"#4472C4"},"name":"Quantit\u00e9 Totale","x":["DEF","INS","STD"],"y":{"dtype":"i4","bdata":"JGMAANMeAACT\u002fgYA"},"type":"bar"},{"marker":{"color":"#ED7D31"},"name":"Quantit\u00e9 Moyenne","x":["DEF","INS","STD"],"y":{"dtype":"f8","bdata":"AAAAAADUY0DNzMzMzKhYQNlTJ8OhwpRA"},"type":"bar"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":{"font":{"size":18,"color":"#1F4E78"},"text":"Analyse des Quantit\u00e9s par Statut"},"xaxis":{"title":{"text":"Statut"}},"yaxis":{"title":{"text":"Quantit\u00e9"}},"barmode":"group","height":400}};
+        Plotly.newPlot('chart-status-analysis', chartStatusAnalysis.data, chartStatusAnalysis.layout, {responsive: true});
+        
+        // Initialiser DataTables
+        $(document).ready(function() {
+            $('#table-commandes').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
+                },
+                pageLength: 25,
+                order: [[1, 'asc']]
+            });
+            
+            $('#table-stock').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
+                },
+                pageLength: 25,
+                order: [[1, 'desc']]
+            });
+        });
+    </script>
+</body>
+</html>
